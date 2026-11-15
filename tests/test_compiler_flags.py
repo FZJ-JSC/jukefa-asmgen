@@ -13,6 +13,7 @@ from asmgen.asmblocks.avx import avx512, fma256
 from asmgen.asmblocks.neon import neon
 from asmgen.asmblocks.noarch import compiler_family
 from asmgen.asmblocks.op.opset import opset_modifier
+from asmgen.asmblocks.riscv64 import riscv64
 from asmgen.asmblocks.rvv import rvv
 from asmgen.asmblocks.rvv071 import rvv071
 from asmgen.asmblocks.sme import sme
@@ -29,7 +30,8 @@ def baseline(gen):
 
 class test_flags(unittest.TestCase):
     def test_baselines(self):
-        for gen, flags in ((rvv, ["-march=rv64gcv"]), (rvv071, ["-march=rv64gc_xtheadvector"]),
+        for gen, flags in ((riscv64, ["-march=rv64gc"]),
+                           (rvv, ["-march=rv64gcv"]), (rvv071, ["-march=rv64gc_xtheadvector"]),
                            (neon, ["-march=armv8.2-a"]), (sve, ["-march=armv8.2-a+sve"]),
                            (sme, ["-march=armv9-a+sme"]), (fma256, ["-mavx2", "-mfma"]),
                            (avx512, ["-mavx512f"])):

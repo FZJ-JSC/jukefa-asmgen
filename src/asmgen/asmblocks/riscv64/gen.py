@@ -12,11 +12,14 @@ from copy import deepcopy
 from ...callconv.callconv import callconv
 from ...registers import asm_data_type as _ADT
 from ...registers import asm_data_type as adt
-from ...registers import freg_base, greg_base
-from ..noarch import asmgen, comparison
+from ...registers import freg_base, greg_base, treg_base, vreg_base
+from ..noarch import asmgen, comparison, compiler_family
 from ..op.opset import opset_modifier as _opset_mod
 from ..op.optransform import optransform_modifier as _opd3_mod
 from .opmem import riscv64_load, riscv64_prefetch, riscv64_store
+from .opmove import riscv64_move
+from .opset import riscv64_opset
+from .optransform import riscv64_fadd, riscv64_fma, riscv64_fmul, riscv64_shift, riscv64_sub
 from .types import FCDT_SUFFIXES, FDT_SUFFIXES, riscv64_freg, riscv64_greg
 
 _GP = _ADT.UINT64  # general registers' arithmetic: 64-bit
@@ -38,6 +41,10 @@ class riscv64(asmgen):
     fdt_suffixes = FDT_SUFFIXES
 
     fcdt_suffixes = FCDT_SUFFIXES
+
+    #: the features as -march's extensions: Zba's shNadd addressing forms
+    FEATURES = ('ZBA',)
+    MARCH_EXTENSIONS = {"ZBA": "zba"}
 
 
     cb_insts = {
@@ -77,6 +84,25 @@ class riscv64(asmgen):
         self.load = riscv64_load(asmwrap=self.asmwrap)
         self.store = riscv64_store(asmwrap=self.asmwrap)
         self.prefetch = riscv64_prefetch(asmwrap=self.asmwrap)
+        # F and D arithmetic on floating-point registers; each carries the
+        # general registers' operation of the same name beside it
+        self.fma = riscv64_fma(asmwrap=self.asmwrap)
+        self.add = riscv64_fadd(asmwrap=self.asmwrap)
+        self.mul = riscv64_fmul(asmwrap=self.asmwrap)
+        # the emitter writes loop counters, walkers and addresses through these
+        self.sub = riscv64_sub(asmwrap=self.asmwrap)
+        self.shift = riscv64_shift(asmwrap=self.asmwrap)
+        self.set = riscv64_opset(asmwrap=self.asmwrap)
+        self.move = riscv64_move(asmwrap=self.asmwrap)
+        # the operations exist: the features that are off hide their signatures
+        self._gate_features()
+
+    def compiler_flags(self, compiler : str = "gcc") -> list[str]:
+        if "arm" == compiler_family(compiler):
+            raise NotImplementedError("armclang targets no RISC-V")
+        extensions = sorted(self.MARCH_EXTENSIONS[f] for f in self.enabled_features()
+                            if f in self.MARCH_EXTENSIONS)
+        return ["-march=" + "_".join(["rv64gc"] + extensions)]
 
     def create_callconv(self, name : str = "default"):
 
@@ -158,6 +184,65 @@ class riscv64(asmgen):
         return 0
     def max_fregs(self) -> int:
         return len(riscv64_freg.names)
+    def max_vregs(self) -> int:
+        """No vector registers: the F and D extensions' arithmetic is scalar"""
+        return 0
+    def max_tregs(self, dt : adt) -> int:
+        _ = dt # explicitly unused
+        return 0
+
+    @property
+    def is_vla(self) -> bool:
+        return False
+
+    @property
+    def simd_size(self) -> int:
+        """
+        One element: a scalar kernel's operation covers a single one, and
+        everything counted in lanes - a register's elements, a vector's bytes -
+        is one. Nothing may allocate a vector register (max_vregs), so no
+        vector instruction is formed from it.
+        """
+        return 1
+
+    def vreg(self, reg_idx : int) -> vreg_base:
+        """
+        RISC-V's vector registers are RVV's (the rvv generator)
+
+        :param reg_idx: Register index
+        :type reg_idx: int
+        :return: never - this generator has no vector registers
+        :rtype: class:`asmgen.registers.vreg_base`
+        """
+        raise NotImplementedError(
+                f"{type(self).__name__} has no vector registers (RVV's, the rvv generator)")
+
+    def treg(self, reg_idx : int, dt : adt) -> treg_base:
+        """
+        RISC-V's tile registers are its matrix extensions' (IME, AME)
+
+        :param reg_idx: Register index
+        :type reg_idx: int
+        :param dt: element data type of the tile
+        :type dt: class:`asmgen.registers.asm_data_type`
+        :return: never - this generator has no tile registers
+        :rtype: class:`asmgen.registers.treg_base`
+        """
+        raise NotImplementedError(
+                f"{type(self).__name__} has no tile registers (the matrix extensions' rows)")
+
+    def supportedby_cpuinfo(self, cpuinfo : str) -> bool:
+        """
+        rv64 with F and D: the base of the ISA string, before the first
+        underscore, names g (which covers f and d) or d itself - rv64imac has
+        neither, and rv64imaf has no double-precision loads or arithmetic
+        """
+        idx = cpuinfo.find("rv64")
+        if -1 == idx:
+            return False
+        extensions = cpuinfo[idx+4:].split()[0].split("_") if cpuinfo[idx+4:].split() else []
+        base = extensions[0] if extensions else ""
+        return "g" in base or "d" in base
 
 
     def kiterkleft_pow2(self, *, kreg : greg_base,

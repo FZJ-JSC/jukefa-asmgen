@@ -15,6 +15,7 @@ from parameterized import parameterized, parameterized_class
 from asmgen.asmblocks.avx import avx512, fma128, fma256
 from asmgen.asmblocks.neon import neon
 from asmgen.asmblocks.noarch import asmgen, comparison
+from asmgen.asmblocks.riscv64 import riscv64
 from asmgen.asmblocks.rvv import rvv
 from asmgen.asmblocks.rvv071 import rvv071
 from asmgen.asmblocks.sme import sme
@@ -25,6 +26,10 @@ from asmgen.registers import reg_tracker
 from .testcase import testcase
 
 allowed_not_implemented = {
+        # the scalar RISC-V generator: no vector or tile registers to make
+        'riscv64' : ['treg',
+                     'vreg',
+                     ],
         'rvv' : ['simd_size',   # vector-length-agnostic: known at run time only
                    'treg',
                  'fma_idx',
@@ -155,6 +160,7 @@ function_tests = [
     {"name": "sme", "gen": sme(), "allowed": allowed_not_implemented['sme']},
     {"name": "rvv", "gen": rvv(), "allowed": allowed_not_implemented['rvv']},
     {"name": "rvv071", "gen": rvv071(), "allowed": allowed_not_implemented['rvv071']},
+    {"name": "riscv64", "gen": riscv64(), "allowed": allowed_not_implemented['riscv64']},
 ])
 class asm_implementation_test(unittest.TestCase, testcase):
     """

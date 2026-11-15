@@ -40,6 +40,7 @@ class callconv_testsuite_type_hinter:
     {"name": "sve", "gen": sve()},
     {"name": "rvv", "gen": rvv()},
     {"name": "rvv071", "gen": rvv071()},
+    {"name": "riscv64", "gen": riscv64()},
 ])
 class test_callconv_gemmukr(unittest.TestCase,callconv_testsuite_type_hinter):
     """
