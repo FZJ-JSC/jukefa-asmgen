@@ -209,18 +209,6 @@ class avxbase(asmgen):
         asmblock += self.asmwrap(f"je {self.labelstr(label)}")
         return asmblock
 
-    def jvzero(self, *, vreg1 : vreg_base, freg : freg_base,
-               vreg2 : vreg_base, greg : greg_base, label : str,
-               dt : adt) -> str:
-        suf = 'p'+self.dt_suffixes[dt]
-        pvreg1 = self.rpref(vreg1)
-        pvreg2 = self.rpref(vreg2)
-        asmblock  = self.set(dreg=vreg2, dt=dt, modifiers={_opset_mod.CONST}, constant="zero")
-        asmblock += self.asmwrap(f"vcmpeq{suf} {pvreg2},{pvreg1},{pvreg2}")
-        asmblock += self.asmwrap(f"vptest {pvreg2},{pvreg2}")
-        asmblock += self.asmwrap(f"jne {self.labelstr(label)}")
-        return asmblock
-
     def fcb(self, *, reg1, reg2, cmp: comparison, label: str, dt: adt, greg=None) -> str:
         """
         cb on FP registers: equality as floating point, so -0.0 equals 0.0

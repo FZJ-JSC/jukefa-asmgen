@@ -57,21 +57,6 @@ ucomiss %xmm1,%xmm0
 je .someloop
 ### method jump(label=someloop)
 jmp .someloop
-### method jvzero(dt=DOUBLE, freg=xmm2, greg=r8, label=someloop, vreg1=zmm0, vreg2=zmm1)
-vpxorq %zmm1,%zmm1,%zmm1
-vcmpeqpd %zmm1,%zmm0,%zmm1
-vptest %zmm1,%zmm1
-jne .someloop
-### method jvzero(dt=HALF, freg=xmm2, greg=r8, label=someloop, vreg1=zmm0, vreg2=zmm1)
-vpxorq %zmm1,%zmm1,%zmm1
-vcmpeqph %zmm1,%zmm0,%zmm1
-vptest %zmm1,%zmm1
-jne .someloop
-### method jvzero(dt=SINGLE, freg=xmm2, greg=r8, label=someloop, vreg1=zmm0, vreg2=zmm1)
-vpxorq %zmm1,%zmm1,%zmm1
-vcmpeqps %zmm1,%zmm0,%zmm1
-vptest %zmm1,%zmm1
-jne .someloop
 ### method jzero(label=someloop, reg=r8)
 test %r8,%r8
 jz .someloop

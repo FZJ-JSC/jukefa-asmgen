@@ -54,18 +54,6 @@ fcmp s0,#0.0
 b.eq .someloop
 ### method jump(label=someloop)
 b .someloop
-### method jvzero(dt=DOUBLE, freg=s2, greg=x0, label=someloop, vreg1=v0, vreg2=v1)
-fmaxv s2, v1.2d
-fcmp s2, #0.0
-b.eq .someloop
-### method jvzero(dt=HALF, freg=s2, greg=x0, label=someloop, vreg1=v0, vreg2=v1)
-fmaxv s2, v1.8h
-fcmp s2, #0.0
-b.eq .someloop
-### method jvzero(dt=SINGLE, freg=s2, greg=x0, label=someloop, vreg1=v0, vreg2=v1)
-fmaxv s2, v1.4s
-fcmp s2, #0.0
-b.eq .someloop
 ### method jzero(label=someloop, reg=x0)
 cmp x0,0
 b.eq .someloop

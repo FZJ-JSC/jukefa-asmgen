@@ -106,16 +106,6 @@ class neon(aarch64):
                 break
         return supported
 
-    def jvzero(self, *, vreg1 : vreg_base, freg : freg_base,
-               vreg2 : vreg_base,
-               greg : greg_base, label : str,
-               dt : adt) -> str:
-        suf = self.dt_suffixes[dt]
-        asmblock  = self.asmwrap(f"fmaxv {freg}, {vreg2}.{suf}")
-        asmblock += self.asmwrap(f"fcmp {freg}, #0.0")
-        asmblock += self.asmwrap(f"b.eq .{label}")
-        return asmblock
-
     def vreg_to_qreg(self, vreg : neon_vreg) -> aarch64_freg:
         """
         Returns the AArch64 128 FP register register corresponding to

@@ -80,11 +80,6 @@ class test_rvv071_moves_and_masks(unittest.TestCase):
                 if OM.FILLOTHERS in (shape.modifiers or set()) and shape.dt is not None:
                     self.assertNotIn(shape.dt.name, ("DOUBLE", "SINGLE", "HALF"))
 
-    def test_mask_count(self):
-        self.assertIn("vmpopc.m", self.g.jvzero(vreg1=self.g.vreg(0), freg=self.g.freg(2, adt.FP64),
-                                                 vreg2=self.g.vreg(1), greg=self.g.greg(5),
-                                                 label="z", dt=adt.FP64))
-
 
 class test_xtheadvector(unittest.TestCase):
     def test_on_by_default(self):

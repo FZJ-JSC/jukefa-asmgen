@@ -102,17 +102,6 @@ class sve(aarch64):
                 break
         return supported
 
-    def jvzero(self, *, vreg1 : vreg_base, freg : freg_base,
-               vreg2 : vreg_base,
-               greg : greg_base, label : str,
-               dt : adt) -> str:
-        suf = self.dt_suffixes[dt]
-        asmblock  = self.asmwrap(f"fcmne p1.d,{vreg1}.{suf},p0/z,#0,0")
-        asmblock += self.asmwrap( "ptest p0, p1.b")
-        asmblock += self.asmwrap(f"b.any .{label}")
-        return asmblock
-
-
     @property
     def is_vla(self) -> bool:
         return True

@@ -70,18 +70,6 @@ fcmp s0,#0.0
 b.eq .someloop
 ### method jump(label=someloop)
 b .someloop
-### method jvzero(dt=DOUBLE, freg=s2, greg=x0, label=someloop, vreg1=z0, vreg2=z1)
-fcmne p1.d,z0.d,p0/z,#0,0
-ptest p0, p1.b
-b.any .someloop
-### method jvzero(dt=HALF, freg=s2, greg=x0, label=someloop, vreg1=z0, vreg2=z1)
-fcmne p1.d,z0.h,p0/z,#0,0
-ptest p0, p1.b
-b.any .someloop
-### method jvzero(dt=SINGLE, freg=s2, greg=x0, label=someloop, vreg1=z0, vreg2=z1)
-fcmne p1.d,z0.s,p0/z,#0,0
-ptest p0, p1.b
-b.any .someloop
 ### method jzero(label=someloop, reg=x0)
 cmp x0,0
 b.eq .someloop

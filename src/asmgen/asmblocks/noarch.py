@@ -717,31 +717,6 @@ class asmgen(ABC):
         raise NotImplementedError(NIE_MESSAGE)
 
     @abstractmethod
-    def jvzero(self, *, vreg1 : vreg_type, freg : freg_type,
-               vreg2 : vreg_type, greg : greg_type, label : str,
-               dt : asm_data_type) -> str:
-        """
-        Returns the string containing instructions for a conditional 
-        jump to the named label if the vector register contains all 0s
-
-        :param vreg1: vector register to test
-        :type vreg1: class:`asmgen.registers.vreg_base`
-        :param vreg2: additional vector register to use if the ISA requires it
-        :type vreg2: class:`asmgen.registers.vreg_base`
-        :param freg: additional scalar register to use if the ISA requires it
-        :type freg: class:`asmgen.registers.freg_base`
-        :param greg: additional GP register to use if the ISA requires it
-        :type greg: class:`asmgen.registers.greg_base`
-        :param label: Label name
-        :type label: str
-        :param dt: Data type to test
-        :type dt: class:`asmgen.registers.asm_data_type`
-        :return: String containing the required ASM instructions
-        :rtype: str
-        """
-        raise NotImplementedError(NIE_MESSAGE)
-
-    @abstractmethod
     def loopbegin(self, *, reg : greg_type, label : str) -> str:
         """
         Returns the string containing instructions for the start of a loop

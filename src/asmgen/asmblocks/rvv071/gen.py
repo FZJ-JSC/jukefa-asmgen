@@ -77,9 +77,6 @@ class rvv071(rvv):
         # the operations exist: the features that are off hide their signatures
         self._gate_features()
 
-    #: the mask population count
-    vpopc = "vmpopc.m"
-
     dt_suffixes = {
             adt.DOUBLE  : "e",
             adt.SINGLE  : "w",

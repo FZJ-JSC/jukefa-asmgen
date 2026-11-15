@@ -42,9 +42,8 @@ class rvv(riscv64):
                             if f in self.MARCH_EXTENSIONS)
         return ["-march=" + "_".join(["rv64gcv"] + extensions)]
 
-    #: the mask population count (0.7.1: vmpopc.m)
-    vpopc = "vcpop.m"
-    # Zvfh: half-precision vector arithmetic
+    #: the features as -march's extensions - Zvfh: half-precision vector
+    #: arithmetic
     FEATURES = ('ZVFH', 'ZBA')
 
 
@@ -139,21 +138,6 @@ class rvv(riscv64):
 
     def vreg(self, reg_idx : int) -> vreg_base:
         return rvv_vreg(reg_idx * self.lmul)
-
-    def jvzero(self, *, vreg1 : vreg_base, freg : freg_base,
-               vreg2 : vreg_base, greg : greg_base, label : str,
-               dt : adt) -> str:
-        dt_suf = self.fdt_suffixes[dt]
-        asmblock  = self.asmwrap(f"fmv.{dt_suf}.x {freg},zero")
-        # vec filled with 1 where element not-zero
-        asmblock += self.asmwrap(f"vmfne.vf {vreg2},{vreg1},{freg}")
-        # greg has number of elements that are not zero
-        asmblock += self.asmwrap(f"{self.vpopc} {greg},{vreg2}")
-        # if non-zero number of elements are non-zero, i.e greg has non-zero number,
-        # we do not have zero, so we don't jump
-        # So we jump when zero
-        asmblock += self.asmwrap(f"beqz {greg},{label}")
-        return asmblock
 
     @property
     def is_vla(self):

@@ -65,21 +65,6 @@ feq.s t0,f0,f1
 bnez t0,.someloop
 ### method jump(label=someloop)
 j .someloop
-### method jvzero(dt=DOUBLE, freg=f2, greg=t0, label=someloop, vreg1=v0, vreg2=v1)
-fmv.d.x f2,zero
-th.vmfne.vf v1,v0,f2
-th.vmpopc.m t0,v1
-beqz t0,someloop
-### method jvzero(dt=HALF, freg=f2, greg=t0, label=someloop, vreg1=v0, vreg2=v1)
-fmv.h.x f2,zero
-th.vmfne.vf v1,v0,f2
-th.vmpopc.m t0,v1
-beqz t0,someloop
-### method jvzero(dt=SINGLE, freg=f2, greg=t0, label=someloop, vreg1=v0, vreg2=v1)
-fmv.w.x f2,zero
-th.vmfne.vf v1,v0,f2
-th.vmpopc.m t0,v1
-beqz t0,someloop
 ### method jzero(label=someloop, reg=t0)
 beq t0,zero,.someloop
 ### method kiterkleft(kleftreg=t1, kreg=t0, tmpreg=t2, unroll=4)
