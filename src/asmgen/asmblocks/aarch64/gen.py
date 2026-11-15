@@ -190,7 +190,19 @@ class aarch64(asmgen):
     def kiterkleft(self, *, kreg : greg_base,
                    kleftreg : greg_base,
                    tmpreg : greg_base,
-                   unroll : int) -> str:
+                   unroll : int | greg_base) -> str:
+        """
+        kleft = k % unroll, k = k // unroll - the divisor an immediate, or a
+        register holding it (a vector length read at run time)
+        """
+        if isinstance(unroll, greg_base):
+            # the divisor already in a register (cntd's count): no constant to
+            # set, udiv and msub take it as an operand
+            asmblock = ""
+            asmblock += self.asmwrap(f"udiv {tmpreg},{kreg},{unroll}")
+            asmblock += self.asmwrap(f"msub {kleftreg},{tmpreg},{unroll},{kreg}")
+            asmblock += self.move(dregs=[tmpreg, kreg], dts=[_GP, _GP])
+            return asmblock
 
         if unroll.bit_count() == 1:
             return self.kiterkleft_pow2(kreg=kreg,kleftreg=kleftreg,unroll=unroll)

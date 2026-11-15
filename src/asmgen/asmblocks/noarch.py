@@ -560,7 +560,7 @@ class asmgen(ABC):
     def kiterkleft(self, *, kreg : greg_type,
                    kleftreg : greg_type,
                    tmpreg : greg_type,
-                   unroll : int) -> str:
+                   unroll : int | greg_type) -> str:
         """
         calculates number of unrolled iterations and tail iterations and 
         places the results in the specified GP registers
@@ -573,8 +573,12 @@ class asmgen(ABC):
         :type kreg: greg_type
         :param kleftreg: GP register to write the number of tail iterations to
         :type kleftreg: greg_type
-        :param unroll: unroll factor
-        :type unroll: greg_type
+        :param tmpreg: GP register to work the quotient out in
+        :type tmpreg: greg_type
+        :param unroll: the divisor - an unroll factor (an immediate), or a GP
+                       register holding it where the count is only known at run
+                       time (a vector length read from the machine)
+        :type unroll: int | greg_type
         :return: string containing the ASM instructions
         :rtype: str
         """

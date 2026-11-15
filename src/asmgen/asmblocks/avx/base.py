@@ -332,7 +332,15 @@ class avxbase(asmgen):
     def kiterkleft(self, *, kreg : greg_base,
                    kleftreg : greg_base,
                    tmpreg : greg_base,
-                   unroll : int) -> str:
+                   unroll : int | greg_base) -> str:
+        """
+        kleft = k % unroll, k = k // unroll - the divisor an immediate: x86's
+        vector length is a constant, so there is no run-time divisor here
+        """
+        if isinstance(unroll, greg_base):
+            raise NotImplementedError(
+                "kiterkleft: x86's vector length is a constant - a register divisor has no"
+                " path here (div takes edx:eax, which the surrounding code holds)")
 
         if unroll.bit_count() == 1:
             return self.kiterkleft_pow2(kreg=kreg,kleftreg=kleftreg,unroll=unroll)
