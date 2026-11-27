@@ -9,7 +9,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "jukefa-asmgen"
-version = "0.6.3"
+version = "0.6.4"
 authors = [
 { name="linedot", email="linedot@linedot.org" },
 ]
